@@ -1,0 +1,13 @@
+src/noshow_risk/ai/explainer.py
+    F 36:0 _text - C (11)
+src/noshow_risk/rules/rule_scorer.py
+    F 40:0 score_points - C (11)
+src/noshow_risk/validation/output_validator.py
+    F 19:0 check_output - C (14)
+src/noshow_risk/validation/input_validator.py
+    F 93:0 validate_features - C (13)
+src/noshow_risk/service/review_service.py
+    F 38:0 validate_review - C (13)
+
+5 blocks (classes, functions, methods) analyzed.
+Average complexity: C (12.4)

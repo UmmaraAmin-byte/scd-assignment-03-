@@ -1,0 +1,237 @@
+{
+  "messages": {
+    "booking_message": "Appointment 5761570 saved. Risk: high (model).",
+    "clerk_queue_status": 403,
+    "fallback_message": "Appointment 5761571 saved. Risk: high (rule)."
+  },
+  "appointments": [
+    {
+      "pc_eid": 5761570,
+      "pc_pid": "10039",
+      "pc_time": "2016-06-01T19:32:49",
+      "pc_eventDate": "2016-06-08",
+      "pc_startTime": "16:45:00",
+      "pc_apptstatus": "-",
+      "pc_facility": 39,
+      "pc_hometext": "Follow-up visit"
+    },
+    {
+      "pc_eid": 5761571,
+      "pc_pid": "10039",
+      "pc_time": "2016-06-01T19:32:51",
+      "pc_eventDate": "2016-06-07",
+      "pc_startTime": "09:00:00",
+      "pc_apptstatus": "-",
+      "pc_facility": 39,
+      "pc_hometext": ""
+    }
+  ],
+  "scores": [
+    {
+      "id": 131,
+      "pc_eid": 5761570,
+      "pid": 10039,
+      "score": 0.3597,
+      "rule_points": null,
+      "band": "high",
+      "source": "model",
+      "needs_review": 0,
+      "review_reason": null,
+      "model_version_id": 1,
+      "features_json": "{\"age\": 23, \"facility_id\": 39, \"lead_days\": 7, \"prior_appts\": 3, \"prior_noshow_rate\": 1.0, \"prior_noshows\": 3, \"sex_male\": 0, \"weekday\": 2}",
+      "action_plan_json": "[\"confirmation_call\", \"extra_reminder\"]",
+      "is_current": 1,
+      "created_at": "2026-12-15T19:32:49"
+    },
+    {
+      "id": 132,
+      "pc_eid": 5761571,
+      "pid": 10039,
+      "score": null,
+      "rule_points": 6,
+      "band": "high",
+      "source": "rule",
+      "needs_review": 1,
+      "review_reason": "Rule-based result: model not used (the model files or model service are unavailable)",
+      "model_version_id": null,
+      "features_json": "{\"age\": 23, \"facility_id\": 39, \"lead_days\": 6, \"prior_appts\": 3, \"prior_noshow_rate\": 1.0, \"prior_noshows\": 3, \"sex_male\": 0, \"weekday\": 1}",
+      "action_plan_json": "[\"confirmation_call\", \"extra_reminder\"]",
+      "is_current": 1,
+      "created_at": "2026-12-15T19:32:51"
+    }
+  ],
+  "reasons": [
+    {
+      "id": 208,
+      "score_id": 131,
+      "rank": 1,
+      "reason_code": "prior_noshows_raises",
+      "reason_text": "Missed 3 previous visits",
+      "effect": "raises"
+    },
+    {
+      "id": 209,
+      "score_id": 131,
+      "rank": 2,
+      "reason_code": "prior_appts_lowers",
+      "reason_text": "3 previous visits on record",
+      "effect": "lowers"
+    },
+    {
+      "id": 210,
+      "score_id": 131,
+      "rank": 3,
+      "reason_code": "age_raises",
+      "reason_text": "Patient age 23",
+      "effect": "raises"
+    },
+    {
+      "id": 211,
+      "score_id": 132,
+      "rank": 1,
+      "reason_code": "rule_prior_noshow",
+      "reason_text": "Missed 3 previous visits (+4)",
+      "effect": "raises"
+    },
+    {
+      "id": 212,
+      "score_id": 132,
+      "rank": 2,
+      "reason_code": "rule_lead_time",
+      "reason_text": "Booked 6 days ahead (+1)",
+      "effect": "raises"
+    },
+    {
+      "id": 213,
+      "score_id": 132,
+      "rank": 3,
+      "reason_code": "rule_age",
+      "reason_text": "Age 23 is in the 13-30 group (+1)",
+      "effect": "raises"
+    }
+  ],
+  "reviews": [
+    {
+      "id": 1,
+      "score_id": 131,
+      "reviewer_id": 2,
+      "decision": "accept",
+      "band_override": null,
+      "call_outcome": "called_confirmed",
+      "feedback": "about_right",
+      "comment": null,
+      "reviewed_at": "2026-12-15T19:32:49"
+    }
+  ],
+  "scoring_log": [
+    {
+      "id": 131,
+      "pc_eid": 5761570,
+      "score_id": 131,
+      "model_version_id": 1,
+      "event_type": "scored",
+      "latency_ms": 23.74,
+      "error_code": null,
+      "created_at": "2026-12-15T19:32:49"
+    },
+    {
+      "id": 132,
+      "pc_eid": 5761571,
+      "score_id": 132,
+      "model_version_id": null,
+      "event_type": "fallback_rule",
+      "latency_ms": 0.0,
+      "error_code": "no_scorer",
+      "created_at": "2026-12-15T19:32:51"
+    }
+  ],
+  "day_scored": 132,
+  "log_lines": [
+    {
+      "band": "high",
+      "error_code": null,
+      "event": "scoring",
+      "event_type": "scored",
+      "features": {
+        "age": 23,
+        "facility_id": 39,
+        "lead_days": 7,
+        "prior_appts": 3,
+        "prior_noshow_rate": 1.0,
+        "prior_noshows": 3,
+        "sex_male": 0,
+        "weekday": 2
+      },
+      "latency_ms": 23.74,
+      "level": "INFO",
+      "model_version": "gbt-v1",
+      "needs_review": false,
+      "pc_eid": 5761570,
+      "request_id": "cabef899820f",
+      "rule_points": null,
+      "score": 0.3597,
+      "score_id": 131,
+      "source": "model",
+      "ts": "2026-12-15T19:32:49"
+    },
+    {
+      "decision": "accept",
+      "event": "review_saved",
+      "feedback": "about_right",
+      "level": "INFO",
+      "review_id": 1,
+      "reviewer_id": 2,
+      "score_id": 131,
+      "ts": "2026-12-15T19:32:49"
+    },
+    {
+      "event": "access_denied",
+      "level": "WARNING",
+      "permission": "noshow_view",
+      "target": "/flowboard",
+      "ts": "2026-12-15T19:32:50",
+      "user": "clerk"
+    },
+    {
+      "event": "access_denied",
+      "level": "WARNING",
+      "permission": "noshow_view",
+      "target": "/queue",
+      "ts": "2026-12-15T19:32:50",
+      "user": "clerk"
+    },
+    {
+      "event": "scorer_unavailable",
+      "level": "WARNING",
+      "problem": "unavailable: model files missing in /home/claude/noshow-risk/reports/run/missing_model",
+      "ts": "2026-12-15T19:32:50"
+    },
+    {
+      "band": "high",
+      "error_code": "no_scorer",
+      "event": "scoring",
+      "event_type": "fallback_rule",
+      "features": {
+        "age": 23,
+        "facility_id": 39,
+        "lead_days": 6,
+        "prior_appts": 3,
+        "prior_noshow_rate": 1.0,
+        "prior_noshows": 3,
+        "sex_male": 0,
+        "weekday": 1
+      },
+      "latency_ms": 0.0,
+      "level": "INFO",
+      "model_version": null,
+      "needs_review": true,
+      "pc_eid": 5761571,
+      "request_id": "92fa0d431b86",
+      "rule_points": 6,
+      "score": null,
+      "score_id": 132,
+      "source": "rule",
+      "ts": "2026-12-15T19:32:51"
+    }
+  ]
+}

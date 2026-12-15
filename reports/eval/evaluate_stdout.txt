@@ -1,0 +1,52 @@
+{
+ "dataset": {
+  "file": "KaggleV2-May-2016.csv",
+  "sha256": "9132d3e7d0246617df9041d3764f20ad6f08e7b0d9f0997fa254fc5e52eda27d",
+  "matches_expected": true,
+  "rows": 110527,
+  "invalid_rows_excluded": 6,
+  "no_show_rate": 0.20193255946510807,
+  "patients": 62299,
+  "split_rows": {
+   "train": 67360,
+   "val": 16711,
+   "test": 26450
+  },
+  "split_noshows": {
+   "train": 14207,
+   "val": 3225,
+   "test": 4882
+  },
+  "split_dates": {
+   "train": [
+    "2016-04-29",
+    "2016-05-20"
+   ],
+   "val": [
+    "2016-05-24",
+    "2016-05-31"
+   ],
+   "test": [
+    "2016-06-01",
+    "2016-06-08"
+   ]
+  }
+ },
+ "latency": {
+  "single_row_predict_ms": 3.4364916350000385,
+  "batch_predict_ms_total": 212.52453500005686,
+  "batch_rows": 26450,
+  "batch_us_per_row": 8.03495406427436,
+  "model_file_bytes": 1380502,
+  "max_rss_mb": 293.41015625,
+  "api_cost": 0.0
+ }
+}
+uniform {'recall_at_20': 0.1987, 'precision_at_20': 0.1834, 'roc_auc': 0.5005, 'pr_auc': 0.1849}
+rule {'recall_at_20': 0.2975, 'precision_at_20': 0.2746, 'roc_auc': 0.6696, 'pr_auc': 0.2658}
+gbt {'recall_at_20': 0.361, 'precision_at_20': 0.3331, 'roc_auc': 0.7189, 'pr_auc': 0.3114, 'brier': 0.1371, 'ece': 0.0093}
+logreg {'recall_at_20': 0.3546, 'precision_at_20': 0.3272, 'roc_auc': 0.6539, 'pr_auc': 0.297, 'brier': 0.1451, 'ece': 0.0285}
+gbt_extra {'recall_at_20': 0.369, 'precision_at_20': 0.3406, 'roc_auc': 0.7245, 'pr_auc': 0.3189, 'brier': 0.1364, 'ece': 0.0112}
+bootstrap {'mean': 0.06686573082157585, 'ci95': [0.05069900480236758, 0.08457055555804917], 'reps': 1000}
+cv {'uniform': 0.1975, 'rule': 0.2974, 'gbt': 0.3747}
+done in 51.1s -> /home/claude/noshow-risk/reports/eval

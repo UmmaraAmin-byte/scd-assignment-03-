@@ -1,0 +1,51 @@
+{
+  "version_tag": "gbt-v1",
+  "algorithm": "HistGradientBoostingClassifier",
+  "params": {
+    "seed": 42
+  },
+  "feature_schema_version": "1.0",
+  "feature_names": [
+    "age",
+    "sex_male",
+    "lead_days",
+    "weekday",
+    "facility_id",
+    "prior_appts",
+    "prior_noshows",
+    "prior_noshow_rate"
+  ],
+  "trained_at": "2026-12-15T19:22:24",
+  "calibration_method": "isotonic (validation set)",
+  "file_uri": "models/gbt-v1/model.joblib",
+  "sha256": "6d16beb2e60902299ce77042c1c244139372bd537333a4bc19840b480c7fadcf",
+  "metrics": {
+    "validation_model": {
+      "recall_at_20": 0.3634108527131783,
+      "precision_at_20": 0.350688210652304,
+      "roc_auc": 0.7313949694601465,
+      "pr_auc": 0.33379494090195094,
+      "brier": 0.13918659932334662,
+      "ece": 1.8737214254910758e-17
+    },
+    "validation_rule": {
+      "recall_at_20": 0.3032558139534884,
+      "precision_at_20": 0.2926391382405745,
+      "roc_auc": 0.677583310628191,
+      "pr_auc": 0.28388871827733475
+    },
+    "beats_rule": true
+  },
+  "suggested_thresholds": {
+    "high": 0.2955,
+    "medium": 0.2527
+  },
+  "training_dataset": {
+    "file_uri": "data/snapshots/train_gbt-v1.csv.gz",
+    "sha256": "4bec6cbc4c5090181a217982f3ab87228a7d26178a296b320ce2b56bdf59d476",
+    "row_count": 67360,
+    "noshow_count": 14207,
+    "period_start": "2016-04-29",
+    "period_end": "2016-05-20"
+  }
+}

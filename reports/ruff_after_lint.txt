@@ -1,0 +1,3 @@
+src/noshow_risk/web/app.py:33:5: C901 `create_app` is too complex (39 > 10)
+tests/system/test_ui_and_nonfunctional.py:141:121: E501 Line too long (122 > 120)
+Found 2 errors.
