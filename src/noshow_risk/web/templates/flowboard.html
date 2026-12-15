@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_chip.html" import chip %}{% block title %}Patient Flow Board{% endblock %}
+{% block content %}
+<h1>Patient Flow Board</h1>
+<form class="panel" method="get">
+  <div class="grid">
+    <div><label for="date">Date</label><input id="date" type="date" name="date" value="{{ day }}"></div>
+    <div><label for="facility">Facility</label>
+      <select id="facility" name="facility"><option value="">All facilities</option>
+      {% for f in facilities %}<option value="{{ f.id }}" {{ 'selected' if facility == f.id }}>{{ f.name }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <p><button class="btn secondary" type="submit">Filter</button>
+  <span class="hint">Legend: <span class="chip high">High</span> <span class="chip medium">Medium</span> <span class="chip low">Low</span>
+  &middot; <span class="src">AI</span> model result &middot; <span class="src rule">Rule</span> points rule &middot; <span class="tag">Needs review</span> uncertain</span></p>
+</form>
+<table>
+  <tr><th>Appt time</th><th>PID</th><th>Patient</th><th>Facility</th><th>Appt status</th><th>No-show risk</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.pc_startTime[:5] }}</td><td>{{ r.pc_pid }}</td><td>{{ r.fname }} {{ r.lname }}</td><td>{{ r.facility }}</td>
+      <td>{{ r.pc_apptstatus }}</td><td>{{ chip(r.band, r.source, r.needs_review, r.score_id) }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No appointments for this date and facility.</td></tr>{% endfor %}
+</table>
+<p class="hint">{{ rows|length }} appointments.</p>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}Risk Settings and Monitoring{% endblock %}
+{% block content %}
+<h1>Risk Settings and Monitoring</h1>
+{% if not active %}
+<div class="panel"><strong>Not enough data to train the model.</strong> <span class="muted">At least 5,000 labelled appointments and 500 no-shows are needed. Rule-only scoring is in use.</span></div>
+{% endif %}
+<div class="grid">
+<div class="panel">
+  <h2>Monitoring</h2>
+  <p>Scorer in use: <strong>{{ 'Rule' if fallback else 'AI model (' ~ scorer_name ~ ')' }}</strong></p>
+  <p>Model results logged: {{ stats.scored }} &middot; p95 model latency: {{ '%.1f ms'|format(stats.p95_latency_ms) if stats.p95_latency_ms is not none else '-' }}</p>
+  <p>Events: {% for k, v in stats.counts.items() %}{{ k }} {{ v }}{{ ', ' if not loop.last }}{% else %}none{% endfor %}</p>
+  <p>Pending reviews: {{ pending }}</p>
+  <h2>Model versions</h2>
+  <table><tr><th>Version</th><th>Status</th><th>Recall@20 model / rule (validation)</th></tr>
+  {% for m in models %}{% set mm = loads(m.metrics_json) %}
+  <tr><td>{{ m.version_tag }}</td><td>{{ m.status }}</td>
+      <td>{% if mm.validation_model %}{{ '%.3f'|format(mm.validation_model.recall_at_20) }} / {{ '%.3f'|format(mm.validation_rule.recall_at_20) }}{% else %}-{% endif %}</td></tr>
+  {% else %}<tr><td colspan="3" class="muted">No model registered.</td></tr>{% endfor %}</table>
+</div>
+<form class="panel" method="post">
+  <h2>Thresholds</h2>
+  <label>High threshold *</label><input name="high_threshold" value="{{ policy.high_threshold }}">
+  <label>Medium threshold *</label><input name="medium_threshold" value="{{ policy.medium_threshold }}">
+  <label>Needs-review margin *</label><input name="review_margin" value="{{ policy.review_margin }}">
+  <label>Extra reminder hours *</label><input name="extra_reminder_hours" value="{{ policy.extra_reminder_hours }}">
+  <label>Review window (days) *</label><input name="review_window_days" value="{{ policy.review_window_days }}">
+  <label>Active scorer *</label>
+  <select name="active_scorer"><option value="model" {{ 'selected' if policy.active_scorer == 'model' }}>model</option><option value="rule" {{ 'selected' if policy.active_scorer == 'rule' }}>rule only</option></select>
+  <p class="hint">High must be above Medium; both between 0 and 1.</p>
+  <button class="btn" type="submit">Save settings</button>
+</form>
+</div>
+{% endblock %}

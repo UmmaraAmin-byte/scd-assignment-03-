@@ -1,0 +1,6 @@
+{% macro chip(band, source, needs_review, score_id) -%}
+{% if band %}<a class="chip {{ band }}" href="{{ url_for('score_detail', score_id=score_id) }}">{{ band|capitalize }}</a>
+<span class="src {{ 'rule' if source == 'rule' else '' }}">{{ 'Rule' if source == 'rule' else 'AI' }}</span>
+{% if needs_review %}<span class="tag">Needs review</span>{% endif %}
+{% else %}<span class="muted">Not scored</span>{% endif %}
+{%- endmacro %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% from "_chip.html" import chip %}{% block title %}Risk Score Detail{% endblock %}
+{% block content %}
+<h1>Risk Score Detail</h1>
+{% if s.needs_review %}<div class="banner"><strong>Needs review.</strong> {{ s.review_reason }}</div>{% endif %}
+<div class="grid">
+<div class="panel">
+  <p>{{ chip(s.band, s.source, s.needs_review, s.id) }}</p>
+  {% if s.source == 'model' %}
+    {% set m = policy.review_margin %}
+    <div class="meter" aria-label="Risk meter">
+      <div class="zone" style="left:{{ ((policy.high_threshold - m) * 100)|round(1) }}%;width:{{ (2 * m * 100)|round(1) }}%"></div>
+      <div class="mark" style="left:{{ (s.score * 100)|round(1) }}%"></div>
+      <span class="tick" style="left:{{ policy.medium_threshold * 100 }}%">Medium {{ policy.medium_threshold }}</span>
+      <span class="tick" style="left:{{ policy.high_threshold * 100 }}%">High {{ policy.high_threshold }}</span>
+    </div>
+    <p class="hint">Shown as a band; the hatched zone around the High threshold is uncertain. Model version {{ s.version_tag }}, scored {{ s.created_at }}.</p>
+  {% else %}
+    <p><strong>{{ s.rule_points }} rule points</strong> (High at {{ policy.rule_high_points }}, Medium at {{ policy.rule_medium_points }}). The points rule is used because the AI model was not used for this result.</p>
+  {% endif %}
+  <h2>Why</h2>
+  <ul>{% for r in reasons %}<li>{{ '&#9650;'|safe if r.effect == 'raises' else '&#9660;'|safe }} {{ r.reason_text }}</li>{% else %}<li class="muted">No strong reasons.</li>{% endfor %}</ul>
+  <h2>Planned actions</h2>
+  <ul>{% for a in actions %}<li>{{ action_labels.get(a, a) }}</li>{% endfor %}</ul>
+  <h2>Appointment</h2>
+  <p>{{ s.fname }} {{ s.lname }} (PID {{ s.pc_pid }}) &middot; {{ s.pc_eventDate }} {{ s.pc_startTime[:5] }} &middot; {{ s.facility }}</p>
+  <form method="post" action="{{ url_for('rescore', pc_eid=s.pc_eid) }}"><button class="btn secondary" type="submit">Re-score now</button></form>
+</div>
+<div class="panel">
+  <h2>Review</h2>
+  <form method="post">
+    <label>Decision *</label>
+    <select name="decision"><option value="accept">Accept (call the patient)</option><option value="edit">Change band</option><option value="reject">Dismiss flag</option></select>
+    <label>New band (required when changing)</label>
+    <select name="band_override"><option value="">-</option><option>low</option><option>medium</option><option>high</option></select>
+    <label>Call outcome *</label>
+    <select name="call_outcome"><option value="called_confirmed">Called - confirmed</option><option value="called_rescheduled">Called - rescheduled</option><option value="called_no_answer">Called - no answer</option><option value="not_called">Not called</option></select>
+    <label>Was the score right?</label>
+    <select name="feedback"><option value="">-</option><option value="about_right">About right</option><option value="too_high">Too high</option><option value="too_low">Too low</option></select>
+    <label>Comment</label><textarea name="comment"></textarea>
+    <p class="hint">Required when changing the band or dismissing the flag.</p>
+    <button class="btn" type="submit">Save review</button>
+  </form>
+  {% if reviews %}<h2>Earlier reviews</h2><ul>{% for v in reviews %}<li>{{ v.reviewed_at }}: {{ v.decision }}{% if v.band_override %} to {{ v.band_override }}{% endif %}, {{ v.call_outcome }}</li>{% endfor %}</ul>{% endif %}
+</div>
+</div>
+{% endblock %}

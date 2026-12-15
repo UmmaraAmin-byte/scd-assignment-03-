@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Log in{% endblock %}
+{% block content %}
+<h1>Log in (prototype)</h1>
+<div class="panel">
+<form method="post">
+  <label for="username">User</label>
+  <select id="username" name="username">
+    <option value="fdesk">fdesk - Front desk (view and act on risk)</option>
+    <option value="admin">admin - Clinic administrator</option>
+    <option value="clerk">clerk - Billing clerk (no risk permission)</option>
+  </select>
+  <p class="hint">The prototype has no passwords; the user only selects the access-control role.</p>
+  <button class="btn" type="submit">Log in</button>
+</form>
+</div>
+{% endblock %}

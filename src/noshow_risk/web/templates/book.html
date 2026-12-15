@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Add Appointment{% endblock %}
+{% block content %}
+<h1>Add Appointment <span class="hint">(unchanged form, simulated)</span></h1>
+<form class="panel" method="post">
+  <div class="grid">
+    <div><label for="pid">Patient (PID) *</label><input id="pid" name="pid" value="{{ form.get('pid', '') }}"></div>
+    <div><label for="facility_id">Facility *</label>
+      <select id="facility_id" name="facility_id">{% for f in facilities %}<option value="{{ f.id }}" {{ 'selected' if form.get('facility_id')|string == f.id|string }}>{{ f.name }}</option>{% endfor %}</select></div>
+    <div><label for="event_date">Date *</label><input id="event_date" type="date" name="event_date" value="{{ form.get('event_date', '') }}"></div>
+    <div><label>Time *</label><input name="hour" value="{{ form.get('hour', '09') }}" style="width:70px"> : <input name="minute" value="{{ form.get('minute', '00') }}" style="width:70px"></div>
+    <div><label for="duration">Duration (minutes) *</label><input id="duration" name="duration" value="{{ form.get('duration', '15') }}"></div>
+    <div><label for="title">Title</label><input id="title" name="title" value="{{ form.get('title', 'Office Visit') }}"></div>
+  </div>
+  <label for="comments">Comments</label><textarea id="comments" name="comments">{{ form.get('comments', '') }}</textarea>
+  <p class="hint">Saving books the appointment first; the no-show risk is calculated afterwards and never blocks the booking.</p>
+  <button class="btn" type="submit">Save</button>
+</form>
+{% endblock %}

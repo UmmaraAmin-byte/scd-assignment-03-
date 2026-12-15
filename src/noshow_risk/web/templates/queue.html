@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_chip.html" import chip %}{% block title %}Risk Review Queue{% endblock %}
+{% block content %}
+<h1>Risk Review Queue</h1>
+<p class="filters">Show:
+  <a href="{{ url_for('queue') }}">{{ '[All]' if not only else 'All' }}</a>
+  <a href="{{ url_for('queue', filter='high') }}">{{ '[High]' if only == 'high' else 'High' }}</a>
+  <a href="{{ url_for('queue', filter='review') }}">{{ '[Needs review]' if only == 'review' else 'Needs review' }}</a></p>
+{% if rows %}
+<table>
+  <tr><th>Date</th><th>Time</th><th>Patient</th><th>Facility</th><th>Risk</th><th>Top reason</th><th>Review status</th><th></th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.pc_eventDate }}</td><td>{{ r.pc_startTime[:5] }}</td><td>{{ r.fname }} {{ r.lname }}</td><td>{{ r.facility }}</td>
+      <td>{{ chip(r.band, r.source, r.needs_review, r.score_id) }}</td><td>{{ r.top_reason or '-' }}</td>
+      <td>{{ r.last_decision|capitalize if r.last_decision else 'Not reviewed' }}</td>
+      <td><a class="btn secondary" href="{{ url_for('score_detail', score_id=r.score_id) }}">Review</a></td></tr>
+  {% endfor %}
+</table>
+<p class="hint">{{ rows|length }} appointments in the review window. The queue never changes an appointment.</p>
+{% else %}
+<div class="panel"><strong>No appointments need a call.</strong> <span class="muted">Nothing in the review window is High or uncertain.</span></div>
+{% endif %}
+{% endblock %}
