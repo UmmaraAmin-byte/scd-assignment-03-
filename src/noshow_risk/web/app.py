@@ -12,6 +12,7 @@ import secrets
 
 from flask import Flask
 
+from noshow_risk.ai.factory import public_reason
 from noshow_risk.ai.interface import RiskScorer
 from noshow_risk.config import Settings, get_settings
 from noshow_risk.runtime import Runtime
@@ -35,7 +36,9 @@ def template_globals() -> dict:
         "user": user,
         "perms": permissions(user),
         "fallback": rt.scorer is None or policy.active_scorer == "rule",
-        "fallback_reason": rt.scorer_problem or "rule-only mode selected by an administrator",
+        "fallback_reason": public_reason(rt.scorer_problem)
+        if rt.scorer is None
+        else "rule-only mode selected by an administrator",
         "today": rt.settings.clinic_today(),
         "action_labels": ACTION_LABELS,
     }

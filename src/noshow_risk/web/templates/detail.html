@@ -10,8 +10,8 @@
     <div class="meter" aria-label="Risk meter">
       <div class="zone" style="left:{{ ((policy.high_threshold - m) * 100)|round(1) }}%;width:{{ (2 * m * 100)|round(1) }}%"></div>
       <div class="mark" style="left:{{ (s.score * 100)|round(1) }}%"></div>
-      <span class="tick" style="left:{{ policy.medium_threshold * 100 }}%">Medium {{ policy.medium_threshold }}</span>
-      <span class="tick" style="left:{{ policy.high_threshold * 100 }}%">High {{ policy.high_threshold }}</span>
+      <span class="tick up" style="left:{{ policy.medium_threshold * 100 }}%">Medium &ge; {{ '%.2f'|format(policy.medium_threshold) }}</span>
+      <span class="tick" style="left:{{ policy.high_threshold * 100 }}%">High &ge; {{ '%.2f'|format(policy.high_threshold) }}</span>
     </div>
     <p class="hint">Shown as a band; the hatched zone around the High threshold is uncertain. Model version {{ s.version_tag }}, scored {{ s.created_at }}.</p>
   {% else %}

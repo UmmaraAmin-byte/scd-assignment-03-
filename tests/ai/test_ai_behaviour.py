@@ -131,6 +131,7 @@ def test_tc30_not_enough_data(tmp_path, executor, logger, client_factory):
     repos = seed_db(tmp_path / "small.sqlite", row_count=1200, noshow_count=150)
     mock = MockScorer()
     result = ScoringService(repos, mock, TODAY, 300, executor, logger).score_appointment(201)
+    repos.conn.close()
     assert result.source is Source.RULE and result.event_type is EventType.SKIPPED_NO_DATA and mock.calls == 0
     client = client_factory(user="admin", register_model=False)
     page = client.get("/settings").get_data(as_text=True)

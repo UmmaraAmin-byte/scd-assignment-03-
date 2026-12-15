@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeout
 from datetime import date
 
+from noshow_risk.ai.factory import public_reason
 from noshow_risk.ai.interface import RiskScorer, ScorerError
 from noshow_risk.data.repositories import ActiveModel, Repositories
 from noshow_risk.domain import (
@@ -50,7 +51,7 @@ class ScoringService:
         self.timeout_s = timeout_ms / 1000
         self.executor = executor
         self.logger = logger
-        self.scorer_problem = scorer_problem or "model unavailable"
+        self.scorer_problem = public_reason(scorer_problem)  # stored and shown: no paths or hosts (D-03)
 
     # ---------------------------------------------------------------- public
     def score_appointment(self, pc_eid: int) -> ScoreResult | None:
@@ -95,7 +96,7 @@ class ScoringService:
                 features,
                 policy,
                 EventType.FALLBACK_RULE,
-                f"model unavailable ({self.scorer_problem})",
+                f"model not used ({self.scorer_problem})",
                 error_code="no_scorer",
             )
         if active is None or not data_ready(active.row_count, active.noshow_count):

@@ -79,6 +79,7 @@ def test_tc37_accept_edit_reject_and_regenerate(client_factory, tmp_path):
     )
     eid = repos.conn.execute("SELECT pc_eid FROM noshow_risk_score WHERE id = ?", (ids[0],)).fetchone()[0]
     regen = client.post(f"/rescore/{eid}", follow_redirects=True)
+    repos.conn.close()
     assert "Re-scored" in regen.get_data(as_text=True)
 
 
@@ -149,6 +150,7 @@ def test_tc31_response_time_target(tmp_path, executor, logger, real_scorer):
         total.append((time.perf_counter() - t) * 1000)
         if result is not None and result.source.value == "model":
             model.append(result.latency_ms)
+    repos.conn.close()
     q_model = statistics.quantiles(model, n=100)
     q_total = statistics.quantiles(total, n=100)
     summary = {
@@ -200,6 +202,7 @@ def test_tc32_concurrent_requests(tmp_path, logger):
     rows = repos.conn.execute(
         "SELECT pc_eid, COUNT(*) FROM noshow_risk_score WHERE is_current = 1 GROUP BY pc_eid"
     ).fetchall()
+    repos.conn.close()
     _save("tc32_concurrency", {"threads": 20, "errors": errors, "current_rows": len(rows)})
     assert errors == [] and len(rows) == 20 and all(r[1] == 1 for r in rows)
 

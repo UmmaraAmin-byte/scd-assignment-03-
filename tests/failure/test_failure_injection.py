@@ -32,13 +32,17 @@ def test_tc20_model_file_missing_shows_banner(tmp_path, client_factory):
     assert scorer is None and "model files missing" in problem
     client = client_factory(scorer="local", settings_kw={"model_dir": tmp_path / "deleted"})
     page = client.get("/flowboard?date=2016-06-05").get_data(as_text=True)
-    assert "AI model not in use" in page and "model files missing" in page
+    assert "AI model not in use" in page and "model files or model service are unavailable" in page
+    assert str(tmp_path) not in page  # D-03: no server paths on screen
     booked = client.post(
         "/book",
         data={"pid": "1", "facility_id": "1", "event_date": "2016-06-02", "hour": "9", "minute": "0", "duration": "15"},
         follow_redirects=True,
     )
-    assert "saved. Risk:" in booked.get_data(as_text=True) and "(rule)" in booked.get_data(as_text=True)
+    text = booked.get_data(as_text=True)
+    assert "saved. Risk:" in text and "(rule)" in text
+    detail = client.get("/score/1").get_data(as_text=True)
+    assert "Rule-based result" in detail and str(tmp_path) not in detail  # stored review reason is safe too
 
 
 def test_tc21_latency_limit_enforced(make_service, read_log):

@@ -170,6 +170,7 @@ def test_tc10_provider_swapped_by_configuration_only(tmp_path, executor, logger,
         assert mock.event_type is EventType.INVALID_OUTPUT
     finally:
         server.shutdown()
+        repos.conn.close()
 
 
 def test_tc11_malformed_model_response_is_handled(make_service, repos, read_log):
