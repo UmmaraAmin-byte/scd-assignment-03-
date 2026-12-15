@@ -219,3 +219,15 @@ def test_runtime_logger_writes_json(tmp_path):
         h.flush()
     text = (tmp_path / "x.jsonl").read_text()
     assert '"pc_eid": 1' in text and "Ayesha" not in text
+
+
+def test_d04_queue_includes_last_day_of_review_window(make_service, repos):
+    """An appointment exactly review_window_days ahead must be offered for a call."""
+    repos.conn.execute(
+        "INSERT INTO openemr_postcalendar_events (pc_eid, pc_pid, pc_time, pc_eventDate, "
+        "pc_apptstatus, pc_facility) VALUES (301, '3', '2016-06-01T08:00:00', '2016-06-08', '-', 2)"
+    )
+    repos.conn.commit()
+    make_service(MockScorer(score=0.6)).score_appointment(301)
+    assert [r["pc_eid"] for r in repos.scores.queue(TODAY, 7, "high")] == [301]
+    assert repos.scores.queue(TODAY, 6, "high") == []

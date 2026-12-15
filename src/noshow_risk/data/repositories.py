@@ -187,8 +187,8 @@ class ScoreRepository:
         ).fetchone()
 
     def queue(self, start: date, days: int, only: str | None) -> list[sqlite3.Row]:
-        """Risk Review Queue: current High or Needs-review scores in the review window."""
-        end = date.fromordinal(start.toordinal() + days)
+        """Risk Review Queue: current High or Needs-review scores from `start` to `start + days` inclusive."""
+        end = date.fromordinal(start.toordinal() + days)  # D-04: the last day of the window is included
         where = "(s.band = 'high' OR s.needs_review = 1)"
         if only == "high":
             where = "s.band = 'high'"
@@ -205,7 +205,7 @@ class ScoreRepository:
                 JOIN openemr_postcalendar_events e ON e.pc_eid = s.pc_eid
                 LEFT JOIN patient_data p ON p.pid = s.pid
                 LEFT JOIN facility f ON f.id = e.pc_facility
-                WHERE s.is_current = 1 AND {where} AND e.pc_eventDate >= ? AND e.pc_eventDate < ?
+                WHERE s.is_current = 1 AND {where} AND e.pc_eventDate >= ? AND e.pc_eventDate <= ?
                 ORDER BY e.pc_eventDate, e.pc_startTime, s.id""",
             (start.isoformat(), end.isoformat()),
         ).fetchall()
