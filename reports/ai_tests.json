@@ -19,11 +19,11 @@
   "tc31_latency": {
     "requests": 1000,
     "model_results": 1000,
-    "model_ms_median": 2.85,
-    "model_ms_p95": 4.629999999999999,
-    "model_ms_max": 18.61,
-    "end_to_end_ms_median": 4.53930600019703,
-    "end_to_end_ms_p95": 7.213370349768411
+    "model_ms_median": 3.52,
+    "model_ms_p95": 4.91,
+    "model_ms_max": 16.88,
+    "end_to_end_ms_median": 5.48989950016221,
+    "end_to_end_ms_p95": 7.38240040002438
   },
   "tc32_concurrency": {
     "threads": 20,

@@ -1,5 +1,5 @@
 ........................................................................ [ 67%]
-..................................                                       [100%]
+...................................                                      [100%]
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.13.18-final-0 _______________
 
@@ -16,7 +16,7 @@ src/noshow_risk/ai/mock_scorer.py                   26      1      6      1    9
 src/noshow_risk/config.py                           43      1     10      1    96%
 src/noshow_risk/data/__init__.py                     0      0      0      0   100%
 src/noshow_risk/data/db.py                          12      0      0      0   100%
-src/noshow_risk/data/repositories.py               154      2     16      3    97%
+src/noshow_risk/data/repositories.py               154      1     16      2    98%
 src/noshow_risk/domain.py                           80      0      0      0   100%
 src/noshow_risk/evaluation.py                       79     39     10      0    47%
 src/noshow_risk/features/__init__.py                 0      0      0      0   100%
@@ -40,6 +40,6 @@ src/noshow_risk/web/app.py                          24      0      0      0   10
 src/noshow_risk/web/context.py                      35      0      6      0   100%
 src/noshow_risk/web/views.py                       108     18     20      7    80%
 ----------------------------------------------------------------------------------
-TOTAL                                             1291     91    254     35    91%
+TOTAL                                             1291     90    254     34    91%
 Coverage XML written to file reports/coverage.xml
-106 passed in 52.48s
+107 passed in 53.55s

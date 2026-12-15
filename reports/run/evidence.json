@@ -8,7 +8,7 @@
     {
       "pc_eid": 5761570,
       "pc_pid": "10039",
-      "pc_time": "2016-06-01T19:32:49",
+      "pc_time": "2016-06-01T19:45:07",
       "pc_eventDate": "2016-06-08",
       "pc_startTime": "16:45:00",
       "pc_apptstatus": "-",
@@ -18,7 +18,7 @@
     {
       "pc_eid": 5761571,
       "pc_pid": "10039",
-      "pc_time": "2016-06-01T19:32:51",
+      "pc_time": "2016-06-01T19:45:10",
       "pc_eventDate": "2016-06-07",
       "pc_startTime": "09:00:00",
       "pc_apptstatus": "-",
@@ -41,7 +41,7 @@
       "features_json": "{\"age\": 23, \"facility_id\": 39, \"lead_days\": 7, \"prior_appts\": 3, \"prior_noshow_rate\": 1.0, \"prior_noshows\": 3, \"sex_male\": 0, \"weekday\": 2}",
       "action_plan_json": "[\"confirmation_call\", \"extra_reminder\"]",
       "is_current": 1,
-      "created_at": "2026-12-15T19:32:49"
+      "created_at": "2026-12-15T19:45:07"
     },
     {
       "id": 132,
@@ -57,7 +57,7 @@
       "features_json": "{\"age\": 23, \"facility_id\": 39, \"lead_days\": 6, \"prior_appts\": 3, \"prior_noshow_rate\": 1.0, \"prior_noshows\": 3, \"sex_male\": 0, \"weekday\": 1}",
       "action_plan_json": "[\"confirmation_call\", \"extra_reminder\"]",
       "is_current": 1,
-      "created_at": "2026-12-15T19:32:51"
+      "created_at": "2026-12-15T19:45:10"
     }
   ],
   "reasons": [
@@ -120,7 +120,7 @@
       "call_outcome": "called_confirmed",
       "feedback": "about_right",
       "comment": null,
-      "reviewed_at": "2026-12-15T19:32:49"
+      "reviewed_at": "2026-12-15T19:45:08"
     }
   ],
   "scoring_log": [
@@ -130,9 +130,9 @@
       "score_id": 131,
       "model_version_id": 1,
       "event_type": "scored",
-      "latency_ms": 23.74,
+      "latency_ms": 7.49,
       "error_code": null,
-      "created_at": "2026-12-15T19:32:49"
+      "created_at": "2026-12-15T19:45:07"
     },
     {
       "id": 132,
@@ -142,7 +142,7 @@
       "event_type": "fallback_rule",
       "latency_ms": 0.0,
       "error_code": "no_scorer",
-      "created_at": "2026-12-15T19:32:51"
+      "created_at": "2026-12-15T19:45:10"
     }
   ],
   "day_scored": 132,
@@ -162,17 +162,17 @@
         "sex_male": 0,
         "weekday": 2
       },
-      "latency_ms": 23.74,
+      "latency_ms": 7.49,
       "level": "INFO",
       "model_version": "gbt-v1",
       "needs_review": false,
       "pc_eid": 5761570,
-      "request_id": "cabef899820f",
+      "request_id": "4e178c29f08a",
       "rule_points": null,
       "score": 0.3597,
       "score_id": 131,
       "source": "model",
-      "ts": "2026-12-15T19:32:49"
+      "ts": "2026-12-15T19:45:07"
     },
     {
       "decision": "accept",
@@ -182,14 +182,14 @@
       "review_id": 1,
       "reviewer_id": 2,
       "score_id": 131,
-      "ts": "2026-12-15T19:32:49"
+      "ts": "2026-12-15T19:45:08"
     },
     {
       "event": "access_denied",
       "level": "WARNING",
       "permission": "noshow_view",
       "target": "/flowboard",
-      "ts": "2026-12-15T19:32:50",
+      "ts": "2026-12-15T19:45:09",
       "user": "clerk"
     },
     {
@@ -197,14 +197,14 @@
       "level": "WARNING",
       "permission": "noshow_view",
       "target": "/queue",
-      "ts": "2026-12-15T19:32:50",
+      "ts": "2026-12-15T19:45:09",
       "user": "clerk"
     },
     {
       "event": "scorer_unavailable",
       "level": "WARNING",
       "problem": "unavailable: model files missing in /home/claude/noshow-risk/reports/run/missing_model",
-      "ts": "2026-12-15T19:32:50"
+      "ts": "2026-12-15T19:45:09"
     },
     {
       "band": "high",
@@ -226,12 +226,12 @@
       "model_version": null,
       "needs_review": true,
       "pc_eid": 5761571,
-      "request_id": "92fa0d431b86",
+      "request_id": "236ec79a3603",
       "rule_points": 6,
       "score": null,
       "score_id": 132,
       "source": "rule",
-      "ts": "2026-12-15T19:32:51"
+      "ts": "2026-12-15T19:45:10"
     }
   ]
 }
