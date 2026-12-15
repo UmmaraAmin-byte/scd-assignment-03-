@@ -61,7 +61,7 @@ def decide_model(policy: Policy, score: float, has_consent: bool) -> Decision:
     else:
         band = Band.LOW
     # Review only where the call decision is uncertain: near the High threshold. The Medium/Low boundary
-    # only decides an automatic extra reminder (changed after evaluation, see report Section 7).
+    # only decides an automatic extra reminder (changed after evaluation, see report Section 6.2).
     near_high = abs(score - policy.high_threshold) < policy.review_margin
     reason = f"Score is within {policy.review_margin:.3f} of the High threshold" if near_high else None
     return Decision(band=band, needs_review=near_high, review_reason=reason, actions=_actions(band, has_consent))
