@@ -1,0 +1,10 @@
+{
+  "high_threshold": 0.2955,
+  "medium_threshold": 0.2527,
+  "review_margin": 0.01,
+  "extra_reminder_hours": 24,
+  "review_window_days": 7,
+  "active_scorer": "model",
+  "rule_high_points": 5,
+  "rule_medium_points": 3
+}
