@@ -8,10 +8,10 @@ Name                                             Stmts   Miss Branch BrPart  Cov
 src/noshow_risk/__init__.py                          1      0      0      0   100%
 src/noshow_risk/ai/__init__.py                       0      0      0      0   100%
 src/noshow_risk/ai/explainer.py                     49      2     16      2    94%
-src/noshow_risk/ai/factory.py                       25      1     10      1    94%
+src/noshow_risk/ai/factory.py                       19      1      8      1    93%
 src/noshow_risk/ai/gbt_scorer.py                    44      1      8      1    96%
 src/noshow_risk/ai/http_scorer.py                   48      3      6      2    91%
-src/noshow_risk/ai/interface.py                     22      0      0      0   100%
+src/noshow_risk/ai/interface.py                     28      0      2      0   100%
 src/noshow_risk/ai/mock_scorer.py                   26      1      6      1    94%
 src/noshow_risk/config.py                           43      1     10      1    96%
 src/noshow_risk/data/__init__.py                     0      0      0      0   100%
@@ -30,16 +30,16 @@ src/noshow_risk/rules/rule_scorer.py                33      0     12      0   10
 src/noshow_risk/runtime.py                          29      0      4      0   100%
 src/noshow_risk/service/__init__.py                  0      0      0      0   100%
 src/noshow_risk/service/review_service.py           49      7     20      7    80%
-src/noshow_risk/service/scoring_service.py          90      1     14      1    98%
+src/noshow_risk/service/scoring_service.py          89      1     14      1    98%
 src/noshow_risk/training.py                         76      2      8      2    95%
 src/noshow_risk/validation/__init__.py               0      0      0      0   100%
 src/noshow_risk/validation/input_validator.py       68      5     24      2    92%
 src/noshow_risk/validation/output_validator.py      29      1     18      1    96%
 src/noshow_risk/web/__init__.py                      0      0      0      0   100%
-src/noshow_risk/web/app.py                          25      0      0      0   100%
+src/noshow_risk/web/app.py                          24      0      0      0   100%
 src/noshow_risk/web/context.py                      35      0      6      0   100%
 src/noshow_risk/web/views.py                       108     18     20      7    80%
 ----------------------------------------------------------------------------------
-TOTAL                                             1293     91    254     35    91%
+TOTAL                                             1291     91    254     35    91%
 Coverage XML written to file reports/coverage.xml
-106 passed in 50.89s
+106 passed in 52.48s
