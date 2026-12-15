@@ -38,5 +38,12 @@ class Runtime:
         return cls(settings, scorer, problem, ThreadPoolExecutor(max_workers=4, thread_name_prefix="scorer"), logger)
 
     def scoring_service(self, conn: sqlite3.Connection) -> ScoringService:
-        return ScoringService(Repositories(conn), self.scorer, self.settings.clinic_today(),
-                              self.settings.timeout_ms, self.executor, self.logger, self.scorer_problem)
+        return ScoringService(
+            Repositories(conn),
+            self.scorer,
+            self.settings.clinic_today(),
+            self.settings.timeout_ms,
+            self.executor,
+            self.logger,
+            self.scorer_problem,
+        )

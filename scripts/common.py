@@ -17,8 +17,8 @@ RAW_CSV = ROOT / "data" / "raw" / "KaggleV2-May-2016.csv"
 EXPECTED_SHA256 = "9132d3e7d0246617df9041d3764f20ad6f08e7b0d9f0997fa254fc5e52eda27d"
 
 # Temporal split by appointment date (train on the past, test on the future).
-TRAIN_END = pd.Timestamp("2016-05-20")   # train: 2016-04-29 .. 2016-05-20
-VAL_END = pd.Timestamp("2016-05-31")     # validation: 2016-05-24 .. 2016-05-31
+TRAIN_END = pd.Timestamp("2016-05-20")  # train: 2016-04-29 .. 2016-05-20
+VAL_END = pd.Timestamp("2016-05-31")  # validation: 2016-05-24 .. 2016-05-31
 # test: 2016-06-01 .. 2016-06-08 (also the "clinic today" period of the demo database)
 CLINIC_TODAY = "2016-06-01"
 

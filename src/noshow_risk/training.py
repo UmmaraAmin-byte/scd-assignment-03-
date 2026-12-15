@@ -6,21 +6,27 @@ import math
 
 import numpy as np
 import pandas as pd
+from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.compose import ColumnTransformer
 
 from noshow_risk.ai.explainer import BucketExplainer
 from noshow_risk.domain import FEATURE_NAMES
 from noshow_risk.rules.rule_scorer import score_points
 
 CATEGORICAL = [FEATURE_NAMES.index("weekday"), FEATURE_NAMES.index("facility_id")]
-HGB_PARAMS = {"max_iter": 300, "learning_rate": 0.05, "max_leaf_nodes": 31, "min_samples_leaf": 50,
-              "l2_regularization": 1.0, "early_stopping": False}
+HGB_PARAMS = {
+    "max_iter": 300,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 50,
+    "l2_regularization": 1.0,
+    "early_stopping": False,
+}
 
 
 def make_hgb(seed: int) -> HistGradientBoostingClassifier:
@@ -29,8 +35,12 @@ def make_hgb(seed: int) -> HistGradientBoostingClassifier:
 
 def make_logreg() -> object:
     numeric = [i for i in range(len(FEATURE_NAMES)) if i not in CATEGORICAL]
-    pre = ColumnTransformer([("num", make_pipeline(StandardScaler()), numeric),
-                             ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL)])
+    pre = ColumnTransformer(
+        [
+            ("num", make_pipeline(StandardScaler()), numeric),
+            ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL),
+        ]
+    )
     return make_pipeline(pre, LogisticRegression(max_iter=2000))
 
 
@@ -41,8 +51,7 @@ def matrix(features: pd.DataFrame, fill_rate: bool = False) -> np.ndarray:
     return x
 
 
-def train_bundle(train_x: pd.DataFrame, train_y: pd.Series, cal_x: pd.DataFrame, cal_y: pd.Series,
-                 seed: int) -> dict:
+def train_bundle(train_x: pd.DataFrame, train_y: pd.Series, cal_x: pd.DataFrame, cal_y: pd.Series, seed: int) -> dict:
     """Gradient-boosted trees + isotonic calibration on a separate set + explainer."""
     model = make_hgb(seed).fit(matrix(train_x), train_y.to_numpy())
     raw_cal = model.predict_proba(matrix(cal_x))[:, 1]
@@ -59,12 +68,12 @@ def predict_bundle(bundle: dict, x: pd.DataFrame) -> np.ndarray:
 def rule_points(x: pd.DataFrame) -> np.ndarray:
     """Vectorised call of the same rule function used online (row by row, exact)."""
     cols = ["age", "lead_days", "prior_noshows"]
-    return np.array([score_points(dict(zip(cols, row, strict=True))).points
-                     for row in x[cols].itertuples(index=False, name=None)])
+    return np.array(
+        [score_points(dict(zip(cols, row, strict=True))).points for row in x[cols].itertuples(index=False, name=None)]
+    )
 
 
-def choose_thresholds(p_val: np.ndarray, high_share: float = 0.20, medium_share: float = 0.20
-                      ) -> tuple[float, float]:
+def choose_thresholds(p_val: np.ndarray, high_share: float = 0.20, medium_share: float = 0.20) -> tuple[float, float]:
     """High = top `high_share` of validation scores, Medium = the next `medium_share`.
 
     Calibrated scores are step-shaped (isotonic plateaus), so a threshold must

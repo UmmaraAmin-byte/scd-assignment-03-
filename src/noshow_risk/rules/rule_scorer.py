@@ -44,7 +44,8 @@ def score_points(values: dict) -> RuleResult:
     if prior_noshows:
         pts = 4 if prior_noshows >= 2 else 3
         plural = "s" if prior_noshows != 1 else ""
-        parts.append((pts, Reason("rule_prior_noshow", f"Missed {prior_noshows} previous visit{plural} (+{pts})", "raises")))
+        text = f"Missed {prior_noshows} previous visit{plural} (+{pts})"
+        parts.append((pts, Reason("rule_prior_noshow", text, "raises")))
     lead = int(values.get("lead_days") or 0)
     lead_pts = _lead_points(lead)
     if lead_pts:

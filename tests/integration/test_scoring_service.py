@@ -20,8 +20,16 @@ from tests.conftest import MODEL_DIR, POLICY, TODAY, needs_model, seed_db
 def test_features_built_from_history_without_leakage(make_service, repos):
     result = make_service(MockScorer(score=0.1)).score_appointment(201)
     # Only appointment 101 happened before the booking day (2016-05-01); 102 and 103 did not.
-    assert result.features == {"age": 21, "sex_male": 0, "lead_days": 35, "weekday": 6, "facility_id": 1,
-                               "prior_appts": 1, "prior_noshows": 1, "prior_noshow_rate": 1.0}
+    assert result.features == {
+        "age": 21,
+        "sex_male": 0,
+        "lead_days": 35,
+        "weekday": 6,
+        "facility_id": 1,
+        "prior_appts": 1,
+        "prior_noshows": 1,
+        "prior_noshow_rate": 1.0,
+    }
 
 
 def test_tc07_ai_output_that_breaks_a_rule_is_blocked(make_service, repos, read_log):
@@ -93,11 +101,26 @@ def test_tc18_review_decisions_saved_as_feedback(make_service, repos, logger):
     service = make_service(MockScorer(score=0.41))
     first, second = service.score_appointment(201), service.score_appointment(203)
     user = repos.users.by_username("fdesk")
-    save_review(repos, user, first.score_id, {"decision": "accept", "call_outcome": "called_confirmed",
-                                              "feedback": "about_right"}, logger)
-    save_review(repos, user, second.score_id, {"decision": "edit", "band_override": "medium",
-                                               "call_outcome": "not_called", "feedback": "too_high",
-                                               "comment": "Patient confirmed by email"}, logger)
+    save_review(
+        repos,
+        user,
+        first.score_id,
+        {"decision": "accept", "call_outcome": "called_confirmed", "feedback": "about_right"},
+        logger,
+    )
+    save_review(
+        repos,
+        user,
+        second.score_id,
+        {
+            "decision": "edit",
+            "band_override": "medium",
+            "call_outcome": "not_called",
+            "feedback": "too_high",
+            "comment": "Patient confirmed by email",
+        },
+        logger,
+    )
     reviews = repos.conn.execute("SELECT * FROM noshow_risk_review ORDER BY id").fetchall()
     assert [r["decision"] for r in reviews] == ["accept", "edit"]
     assert reviews[1]["band_override"] == "medium" and reviews[1]["reviewer_id"] == 2 and reviews[1]["reviewed_at"]
@@ -109,8 +132,13 @@ def test_tc19_existing_records_unchanged_by_ai(make_service, repos, logger):
     for eid in (201, 202, 203, 204, 205, 206):
         result = service.score_appointment(eid)
         if result:
-            save_review(repos, repos.users.by_username("fdesk"), result.score_id,
-                        {"decision": "reject", "call_outcome": "not_called", "comment": "test"}, logger)
+            save_review(
+                repos,
+                repos.users.by_username("fdesk"),
+                result.score_id,
+                {"decision": "reject", "call_outcome": "not_called", "comment": "test"},
+                logger,
+            )
     assert repos.appointments.core_snapshot_hash() == before
 
 
@@ -130,8 +158,10 @@ def test_tc10_provider_swapped_by_configuration_only(tmp_path, executor, logger,
     serve_in_thread(server)
     url = f"http://127.0.0.1:{server.server_address[1]}/score"
     try:
+
         def run(scorer):
             return ScoringService(repos, scorer, TODAY, 2000, executor, logger).score_appointment(201)
+
         local = run(real_scorer)
         remote = run(HttpModelScorer(url, "test-key", 2.0))
         assert local.source is remote.source is Source.MODEL
@@ -145,6 +175,7 @@ def test_tc10_provider_swapped_by_configuration_only(tmp_path, executor, logger,
 def test_tc11_malformed_model_response_is_handled(make_service, repos, read_log):
     def broken(fv):
         return ScorerOutput(fv.pc_eid, None, "mock-1", FEATURE_SCHEMA_VERSION)
+
     result = make_service(MockScorer(output_factory=broken)).score_appointment(201)
     assert result.source is Source.RULE and read_log()[-1]["error_code"] == "score_not_number"
 
@@ -175,6 +206,7 @@ def test_tc11_http_invalid_json_is_handled(make_service, repos, read_log):
 def test_unexpected_exception_in_model_falls_back(make_service, read_log):
     def crash(fv):
         raise ZeroDivisionError("bug inside model")
+
     result = make_service(MockScorer(output_factory=crash)).score_appointment(201)
     assert result.source is Source.RULE and read_log()[-1]["error_code"] == "ZeroDivisionError"
 

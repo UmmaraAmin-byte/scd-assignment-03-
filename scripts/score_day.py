@@ -15,7 +15,6 @@ import time
 from collections import Counter
 
 from common import ROOT  # noqa: F401  (sets sys.path)
-
 from noshow_risk.config import get_settings
 from noshow_risk.data.db import connect
 from noshow_risk.runtime import Runtime

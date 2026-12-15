@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from enum import Enum
+from enum import StrEnum
 
 FEATURE_SCHEMA_VERSION = "1.0"
 
@@ -28,18 +28,18 @@ CANCELLED_STATUSES = frozenset({"x", "%"})
 ATTENDED_STATUSES = frozenset({">", "@", "~", "<", "$"})
 
 
-class Band(str, Enum):
+class Band(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
 
 
-class Source(str, Enum):
+class Source(StrEnum):
     MODEL = "model"
     RULE = "rule"
 
 
-class EventType(str, Enum):
+class EventType(StrEnum):
     SCORED = "scored"
     FALLBACK_RULE = "fallback_rule"
     TIMEOUT = "timeout"

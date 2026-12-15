@@ -71,6 +71,7 @@ class BucketExplainer:
             if rows < MIN_BUCKET_ROWS or abs(lift) < MIN_LIFT:
                 continue
             effect = "raises" if lift > 0 else "lowers"
-            candidates.append((abs(lift), Reason(code=f"{feature}_{effect}", text=_text(feature, value), effect=effect)))
+            reason = Reason(code=f"{feature}_{effect}", text=_text(feature, value), effect=effect)
+            candidates.append((abs(lift), reason))
         candidates.sort(key=lambda item: item[0], reverse=True)
         return tuple(reason for _, reason in candidates[:limit])

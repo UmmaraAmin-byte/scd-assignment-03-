@@ -9,7 +9,7 @@ def test_d02_threshold_not_rounded_over_a_plateau():
     # 70% low scores, then a 12% plateau at 0.29557 that straddles the 80th percentile, then 18% high
     p = np.concatenate([np.full(700, 0.05), np.full(120, 0.29557), np.full(180, 0.36)])
     high, medium = choose_thresholds(p)
-    assert (p >= high).mean() >= 0.20           # the plateau is inside the High band
+    assert (p >= high).mean() >= 0.20  # the plateau is inside the High band
     assert (p >= round(float(np.quantile(p, 0.8)), 2)).mean() < 0.20  # the old rounding lost it
     assert medium < high
 

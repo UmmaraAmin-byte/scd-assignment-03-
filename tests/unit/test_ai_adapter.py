@@ -14,8 +14,19 @@ from noshow_risk.domain import FeatureVector, Reason, ScorerOutput
 from noshow_risk.validation.output_validator import InvalidOutput, check_output
 from tests.conftest import MODEL_DIR, app_settings, needs_model
 
-FV = FeatureVector(7, {"age": 30, "sex_male": 0, "lead_days": 10, "weekday": 2, "facility_id": 39,
-                       "prior_appts": 2, "prior_noshows": 1, "prior_noshow_rate": 0.5})
+FV = FeatureVector(
+    7,
+    {
+        "age": 30,
+        "sex_male": 0,
+        "lead_days": 10,
+        "weekday": 2,
+        "facility_id": 39,
+        "prior_appts": 2,
+        "prior_noshows": 1,
+        "prior_noshow_rate": 0.5,
+    },
+)
 
 
 @needs_model
@@ -49,16 +60,22 @@ def test_factory_selects_provider_by_configuration(tmp_path):
     assert scorer is None and problem.startswith("unavailable")
 
 
-@pytest.mark.parametrize("bad,code", [
-    (ScorerOutput(8, 0.4, "mock-1", "1.0"), "wrong_appointment"),
-    (ScorerOutput(7, 1.7, "mock-1", "1.0"), "score_out_of_range"),
-    (ScorerOutput(7, float("nan"), "mock-1", "1.0"), "score_not_number"),
-    (ScorerOutput(7, None, "mock-1", "1.0"), "score_not_number"),
-    (ScorerOutput(7, 0.4, "rogue-9", "1.0"), "unknown_model_version"),
-    (ScorerOutput(7, 0.4, "mock-1", "2.0"), "schema_mismatch"),
-    (ScorerOutput(7, 0.4, "mock-1", "1.0", tuple(Reason("r", "t", "raises") for _ in range(4))), "too_many_reasons"),
-    ({"score": 0.4}, "wrong_type"),
-])
+@pytest.mark.parametrize(
+    "bad,code",
+    [
+        (ScorerOutput(8, 0.4, "mock-1", "1.0"), "wrong_appointment"),
+        (ScorerOutput(7, 1.7, "mock-1", "1.0"), "score_out_of_range"),
+        (ScorerOutput(7, float("nan"), "mock-1", "1.0"), "score_not_number"),
+        (ScorerOutput(7, None, "mock-1", "1.0"), "score_not_number"),
+        (ScorerOutput(7, 0.4, "rogue-9", "1.0"), "unknown_model_version"),
+        (ScorerOutput(7, 0.4, "mock-1", "2.0"), "schema_mismatch"),
+        (
+            ScorerOutput(7, 0.4, "mock-1", "1.0", tuple(Reason("r", "t", "raises") for _ in range(4))),
+            "too_many_reasons",
+        ),
+        ({"score": 0.4}, "wrong_type"),
+    ],
+)
 def test_output_validator_blocks_invalid_results(bad, code):
     with pytest.raises(InvalidOutput) as exc:
         check_output(bad, 7, "mock-1", "1.0")

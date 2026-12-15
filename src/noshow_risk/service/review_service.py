@@ -30,8 +30,10 @@ def permissions(user: sqlite3.Row | None) -> set[str]:
 def require(user: sqlite3.Row | None, permission: str, logger: logging.Logger, what: str) -> None:
     """Simulates AclMain::aclCheckCore('patients', 'noshow_risk', ...)."""
     if permission not in permissions(user):
-        logger.warning("access_denied", extra={"data": {"user": user["username"] if user else None,
-                                                        "permission": permission, "target": what}})
+        logger.warning(
+            "access_denied",
+            extra={"data": {"user": user["username"] if user else None, "permission": permission, "target": what}},
+        )
         raise PermissionDenied(f"permission '{permission}' required")
 
 
@@ -56,19 +58,34 @@ def validate_review(form: dict, current_band: str) -> dict:
     comment = sanitize_text(str(form.get("comment", "")), "comment", 1000)
     if decision in ("edit", "reject") and not comment:
         raise InvalidInput("comment", "a comment is required when changing or dismissing")
-    return {"decision": decision, "band_override": band, "call_outcome": outcome,
-            "feedback": feedback, "comment": comment or None}
+    return {
+        "decision": decision,
+        "band_override": band,
+        "call_outcome": outcome,
+        "feedback": feedback,
+        "comment": comment or None,
+    }
 
 
-def save_review(repos: Repositories, user: sqlite3.Row | None, score_id: int, form: dict,
-                logger: logging.Logger) -> int:
+def save_review(
+    repos: Repositories, user: sqlite3.Row | None, score_id: int, form: dict, logger: logging.Logger
+) -> int:
     require(user, "noshow_act", logger, f"review score {score_id}")
     score = repos.scores.get(score_id)
     if score is None:
         raise LookupError(f"score {score_id} not found")
     review = validate_review(form, score["band"])
     review_id = repos.reviews.save(score_id, user["id"], review)
-    logger.info("review_saved", extra={"data": {"score_id": score_id, "review_id": review_id,
-                                                "reviewer_id": user["id"], "decision": review["decision"],
-                                                "feedback": review["feedback"]}})
+    logger.info(
+        "review_saved",
+        extra={
+            "data": {
+                "score_id": score_id,
+                "review_id": review_id,
+                "reviewer_id": user["id"],
+                "decision": review["decision"],
+                "feedback": review["feedback"],
+            }
+        },
+    )
     return review_id

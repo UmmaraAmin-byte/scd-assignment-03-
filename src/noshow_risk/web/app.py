@@ -22,9 +22,12 @@ from noshow_risk.runtime import Runtime
 from noshow_risk.service.review_service import PermissionDenied, permissions, require, save_review
 from noshow_risk.validation.input_validator import InvalidInput, validate_booking_form
 
-ACTION_LABELS = {"confirmation_call": "Confirmation call", "extra_reminder": "Extra reminder",
-                 "standard_reminder": "Standard reminder only",
-                 "no_consent_for_extra_reminder": "No consent for an extra reminder"}
+ACTION_LABELS = {
+    "confirmation_call": "Confirmation call",
+    "extra_reminder": "Extra reminder",
+    "standard_reminder": "Standard reminder only",
+    "no_consent_for_extra_reminder": "No consent for an extra reminder",
+}
 
 
 def create_app(settings: Settings | None = None, scorer: RiskScorer | None = None) -> Flask:
@@ -64,9 +67,14 @@ def create_app(settings: Settings | None = None, scorer: RiskScorer | None = Non
         policy = repos().policy.active()
         fallback = runtime.scorer is None or policy.active_scorer == "rule"
         user = current_user()
-        return {"user": user, "perms": permissions(user), "fallback": fallback,
-                "fallback_reason": runtime.scorer_problem or "rule-only mode selected by an administrator",
-                "today": settings.clinic_today(), "action_labels": ACTION_LABELS}
+        return {
+            "user": user,
+            "perms": permissions(user),
+            "fallback": fallback,
+            "fallback_reason": runtime.scorer_problem or "rule-only mode selected by an administrator",
+            "today": settings.clinic_today(),
+            "action_labels": ACTION_LABELS,
+        }
 
     @app.route("/")
     def index():
@@ -95,8 +103,9 @@ def create_app(settings: Settings | None = None, scorer: RiskScorer | None = Non
         day = date.fromisoformat(request.args.get("date") or settings.clinic_today().isoformat())
         facility = request.args.get("facility", type=int)
         rows = repos().appointments.day_board(day, facility)
-        return render_template("flowboard.html", rows=rows, day=day, facility=facility,
-                               facilities=repos().appointments.facilities())
+        return render_template(
+            "flowboard.html", rows=rows, day=day, facility=facility, facilities=repos().appointments.facilities()
+        )
 
     @app.route("/book", methods=["GET", "POST"])
     def book():
@@ -123,8 +132,7 @@ def create_app(settings: Settings | None = None, scorer: RiskScorer | None = Non
                 runtime.logger.exception("scoring_failed_after_booking", extra={"data": {"pc_eid": pc_eid}})
                 note = " Risk scoring failed; the appointment is saved."
             flash(f"Appointment {pc_eid} saved.{note}", "ok")
-            return redirect(url_for("flowboard", date=clean["event_date"].isoformat(),
-                                    facility=clean["facility_id"]))
+            return redirect(url_for("flowboard", date=clean["event_date"].isoformat(), facility=clean["facility_id"]))
         return render_template("book.html", form={}, facilities=r.appointments.facilities())
 
     @app.route("/queue")
@@ -154,10 +162,15 @@ def create_app(settings: Settings | None = None, scorer: RiskScorer | None = Non
                 return redirect(url_for("score_detail", score_id=score_id))
             flash("Review saved. The appointment itself was not changed.", "ok")
             return redirect(url_for("queue"))
-        return render_template("detail.html", s=score, reasons=r.scores.reasons(score_id),
-                               reviews=r.reviews.for_score(score_id), policy=r.policy.active(),
-                               actions=json.loads(score["action_plan_json"]),
-                               features=json.loads(score["features_json"]))
+        return render_template(
+            "detail.html",
+            s=score,
+            reasons=r.scores.reasons(score_id),
+            reviews=r.reviews.for_score(score_id),
+            policy=r.policy.active(),
+            actions=json.loads(score["action_plan_json"]),
+            features=json.loads(score["features_json"]),
+        )
 
     @app.route("/rescore/<int:pc_eid>", methods=["POST"])
     def rescore(pc_eid: int):
@@ -178,17 +191,29 @@ def create_app(settings: Settings | None = None, scorer: RiskScorer | None = Non
         if request.method == "POST":
             try:
                 f = request.form
-                policy = Policy(float(f["high_threshold"]), float(f["medium_threshold"]), float(f["review_margin"]),
-                                int(f["extra_reminder_hours"]), int(f["review_window_days"]), f["active_scorer"])
+                policy = Policy(
+                    float(f["high_threshold"]),
+                    float(f["medium_threshold"]),
+                    float(f["review_margin"]),
+                    int(f["extra_reminder_hours"]),
+                    int(f["review_window_days"]),
+                    f["active_scorer"],
+                )
                 r.policy.save(policy, current_user()["id"])
                 flash("Settings saved.", "ok")
             except (KeyError, ValueError, PolicyError) as exc:
                 flash(f"Settings not saved - {exc}", "error")
             return redirect(url_for("settings_page"))
         active = r.models.active()
-        return render_template("settings.html", policy=r.policy.active(), models=r.models.all(),
-                               stats=r.logs.summary(), pending=r.reviews.pending_count(), active=active,
-                               scorer_name=runtime.scorer.name if runtime.scorer else "none",
-                               loads=json.loads)
+        return render_template(
+            "settings.html",
+            policy=r.policy.active(),
+            models=r.models.all(),
+            stats=r.logs.summary(),
+            pending=r.reviews.pending_count(),
+            active=active,
+            scorer_name=runtime.scorer.name if runtime.scorer else "none",
+            loads=json.loads,
+        )
 
     return app

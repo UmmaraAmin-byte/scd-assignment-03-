@@ -9,7 +9,6 @@ calls to a non-local host are blocked unless NOSHOW_ALLOW_EXTERNAL is true.
 from __future__ import annotations
 
 import json
-import socket
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
@@ -28,8 +27,11 @@ FORBIDDEN_KEYS = frozenset({"fname", "lname", "name", "phone", "phone_cell", "em
 
 
 def build_payload(features: FeatureVector) -> dict:
-    payload = {"pc_eid": features.pc_eid, "schema": features.schema_version,
-               "features": {name: features.values.get(name) for name in FEATURE_NAMES}}
+    payload = {
+        "pc_eid": features.pc_eid,
+        "schema": features.schema_version,
+        "features": {name: features.values.get(name) for name in FEATURE_NAMES},
+    }
     leaked = FORBIDDEN_KEYS.intersection(payload["features"]) | FORBIDDEN_KEYS.intersection(payload)
     if leaked:
         raise PrivacyBlocked(f"payload contains personal fields: {sorted(leaked)}")
@@ -55,7 +57,9 @@ class HttpModelScorer(RiskScorer):
     def score(self, features: FeatureVector) -> ScorerOutput:
         body = json.dumps(build_payload(features)).encode("utf-8")
         request = urllib.request.Request(
-            self._url, data=body, method="POST",
+            self._url,
+            data=body,
+            method="POST",
             headers={"Content-Type": "application/json", "X-API-Key": self._api_key},
         )
         try:
@@ -65,7 +69,7 @@ class HttpModelScorer(RiskScorer):
             if exc.code in (401, 403):
                 raise ScorerAuthError(f"model service refused credentials (HTTP {exc.code})") from None
             raise ScorerUnavailable(f"model service returned HTTP {exc.code}") from None
-        except (urllib.error.URLError, socket.timeout, ConnectionError) as exc:
+        except (TimeoutError, urllib.error.URLError, ConnectionError) as exc:
             raise ScorerUnavailable(f"model service unreachable: {type(exc).__name__}") from None
         return self._parse(raw, features.pc_eid)
 

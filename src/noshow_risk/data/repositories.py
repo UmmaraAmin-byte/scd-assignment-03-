@@ -70,9 +70,17 @@ class AppointmentRepository:
                (pc_catid, pc_aid, pc_pid, pc_title, pc_time, pc_hometext, pc_eventDate, pc_startTime,
                 pc_duration, pc_apptstatus, pc_facility, pc_sendalertsms, pc_sendalertemail)
                VALUES (5, ?, ?, ?, ?, ?, ?, ?, ?, '-', ?, 'YES', 'YES')""",
-            (str(user_id), str(clean["pid"]), clean["title"], booked_at.isoformat(timespec="seconds"),
-             clean["comments"], clean["event_date"].isoformat(), clean["start_time"],
-             clean["duration_min"] * 60, clean["facility_id"]),
+            (
+                str(user_id),
+                str(clean["pid"]),
+                clean["title"],
+                booked_at.isoformat(timespec="seconds"),
+                clean["comments"],
+                clean["event_date"].isoformat(),
+                clean["start_time"],
+                clean["duration_min"] * 60,
+                clean["facility_id"],
+            ),
         )
         pc_eid = cur.lastrowid
         tracker = self.conn.execute(
@@ -126,15 +134,27 @@ class ScoreRepository:
 
     def save(self, result: ScoreResult, pid: int, model_version_id: int | None) -> int:
         with self.conn:  # one transaction: old row off, new row and reasons on
-            self.conn.execute("UPDATE noshow_risk_score SET is_current = 0 WHERE pc_eid = ? AND is_current = 1",
-                              (result.pc_eid,))
+            self.conn.execute(
+                "UPDATE noshow_risk_score SET is_current = 0 WHERE pc_eid = ? AND is_current = 1", (result.pc_eid,)
+            )
             cur = self.conn.execute(
                 """INSERT INTO noshow_risk_score (pc_eid, pid, score, rule_points, band, source, needs_review,
                        review_reason, model_version_id, features_json, action_plan_json, is_current, created_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)""",
-                (result.pc_eid, pid, result.score, result.rule_points, result.band.value, result.source.value,
-                 int(result.needs_review), result.review_reason, model_version_id,
-                 json.dumps(result.features, sort_keys=True), json.dumps(list(result.actions)), _now()),
+                (
+                    result.pc_eid,
+                    pid,
+                    result.score,
+                    result.rule_points,
+                    result.band.value,
+                    result.source.value,
+                    int(result.needs_review),
+                    result.review_reason,
+                    model_version_id,
+                    json.dumps(result.features, sort_keys=True),
+                    json.dumps(list(result.actions)),
+                    _now(),
+                ),
             )
             score_id = int(cur.lastrowid)
             self.conn.executemany(
@@ -157,12 +177,14 @@ class ScoreRepository:
         ).fetchone()
 
     def reasons(self, score_id: int) -> list[sqlite3.Row]:
-        return self.conn.execute("SELECT * FROM noshow_risk_reason WHERE score_id = ? ORDER BY rank",
-                                 (score_id,)).fetchall()
+        return self.conn.execute(
+            "SELECT * FROM noshow_risk_reason WHERE score_id = ? ORDER BY rank", (score_id,)
+        ).fetchall()
 
     def current_for(self, pc_eid: int) -> sqlite3.Row | None:
-        return self.conn.execute("SELECT * FROM noshow_risk_score WHERE pc_eid = ? AND is_current = 1",
-                                 (pc_eid,)).fetchone()
+        return self.conn.execute(
+            "SELECT * FROM noshow_risk_score WHERE pc_eid = ? AND is_current = 1", (pc_eid,)
+        ).fetchone()
 
     def queue(self, start: date, days: int, only: str | None) -> list[sqlite3.Row]:
         """Risk Review Queue: current High or Needs-review scores in the review window."""
@@ -197,21 +219,31 @@ class ReviewRepository:
         cur = self.conn.execute(
             """INSERT INTO noshow_risk_review (score_id, reviewer_id, decision, band_override, call_outcome,
                    feedback, comment, reviewed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (score_id, reviewer_id, review["decision"], review.get("band_override"), review["call_outcome"],
-             review.get("feedback"), review.get("comment"), _now()),
+            (
+                score_id,
+                reviewer_id,
+                review["decision"],
+                review.get("band_override"),
+                review["call_outcome"],
+                review.get("feedback"),
+                review.get("comment"),
+                _now(),
+            ),
         )
         self.conn.commit()
         return int(cur.lastrowid)
 
     def for_score(self, score_id: int) -> list[sqlite3.Row]:
-        return self.conn.execute("SELECT * FROM noshow_risk_review WHERE score_id = ? ORDER BY id",
-                                 (score_id,)).fetchall()
+        return self.conn.execute(
+            "SELECT * FROM noshow_risk_review WHERE score_id = ? ORDER BY id", (score_id,)
+        ).fetchall()
 
     def pending_count(self) -> int:
         row = self.conn.execute(
             """SELECT COUNT(*) FROM noshow_risk_score s WHERE s.is_current = 1
                AND (s.band = 'high' OR s.needs_review = 1)
-               AND NOT EXISTS (SELECT 1 FROM noshow_risk_review v WHERE v.score_id = s.id)""").fetchone()
+               AND NOT EXISTS (SELECT 1 FROM noshow_risk_review v WHERE v.score_id = s.id)"""
+        ).fetchone()
         return int(row[0])
 
 
@@ -219,8 +251,15 @@ class ScoringLogRepository:
     def __init__(self, conn: sqlite3.Connection):
         self.conn = conn
 
-    def add(self, pc_eid: int, event_type: str, latency_ms: float | None, score_id: int | None = None,
-            model_version_id: int | None = None, error_code: str | None = None) -> None:
+    def add(
+        self,
+        pc_eid: int,
+        event_type: str,
+        latency_ms: float | None,
+        score_id: int | None = None,
+        model_version_id: int | None = None,
+        error_code: str | None = None,
+    ) -> None:
         self.conn.execute(
             """INSERT INTO noshow_scoring_log (pc_eid, score_id, model_version_id, event_type, latency_ms,
                    error_code, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)""",
@@ -231,8 +270,12 @@ class ScoringLogRepository:
     def summary(self) -> dict:
         rows = self.conn.execute("SELECT event_type, COUNT(*) AS n FROM noshow_scoring_log GROUP BY event_type")
         counts = {r["event_type"]: r["n"] for r in rows}
-        lat = [r[0] for r in self.conn.execute(
-            "SELECT latency_ms FROM noshow_scoring_log WHERE event_type = 'scored' ORDER BY latency_ms")]
+        lat = [
+            r[0]
+            for r in self.conn.execute(
+                "SELECT latency_ms FROM noshow_scoring_log WHERE event_type = 'scored' ORDER BY latency_ms"
+            )
+        ]
         p95 = lat[int(0.95 * (len(lat) - 1))] if lat else None
         return {"counts": counts, "p95_latency_ms": p95, "scored": len(lat)}
 
@@ -242,13 +285,21 @@ class PolicyRepository:
         self.conn = conn
 
     def active(self) -> Policy:
-        row = self.conn.execute("SELECT * FROM noshow_policy_config WHERE is_active = 1 ORDER BY id DESC LIMIT 1"
-                                ).fetchone()
+        row = self.conn.execute(
+            "SELECT * FROM noshow_policy_config WHERE is_active = 1 ORDER BY id DESC LIMIT 1"
+        ).fetchone()
         if row is None:
             return Policy()
-        return Policy(row["high_threshold"], row["medium_threshold"], row["review_margin"],
-                      row["extra_reminder_hours"], row["review_window_days"], row["active_scorer"],
-                      row["rule_high_points"], row["rule_medium_points"])
+        return Policy(
+            row["high_threshold"],
+            row["medium_threshold"],
+            row["review_margin"],
+            row["extra_reminder_hours"],
+            row["review_window_days"],
+            row["active_scorer"],
+            row["rule_high_points"],
+            row["rule_medium_points"],
+        )
 
     def save(self, policy: Policy, user_id: int | None) -> int:
         policy.validate()
@@ -259,9 +310,18 @@ class PolicyRepository:
                        extra_reminder_hours, review_window_days, active_scorer, rule_high_points,
                        rule_medium_points, is_active, updated_by, updated_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)""",
-                (policy.high_threshold, policy.medium_threshold, policy.review_margin,
-                 policy.extra_reminder_hours, policy.review_window_days, policy.active_scorer,
-                 policy.rule_high_points, policy.rule_medium_points, user_id, _now()),
+                (
+                    policy.high_threshold,
+                    policy.medium_threshold,
+                    policy.review_margin,
+                    policy.extra_reminder_hours,
+                    policy.review_window_days,
+                    policy.active_scorer,
+                    policy.rule_high_points,
+                    policy.rule_medium_points,
+                    user_id,
+                    _now(),
+                ),
             )
         return int(cur.lastrowid)
 
@@ -284,9 +344,19 @@ class ModelRegistryRepository:
                 """INSERT INTO noshow_model_version (version_tag, algorithm, feature_schema_version, trained_at,
                        metrics_json, calibration_method, file_uri, sha256, status, approved_by, approved_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (card["version_tag"], card["algorithm"], card["feature_schema_version"], card["trained_at"],
-                 json.dumps(card.get("metrics", {})), card.get("calibration_method"), card.get("file_uri"),
-                 card.get("sha256"), status, approved_by, _now() if approved_by else None),
+                (
+                    card["version_tag"],
+                    card["algorithm"],
+                    card["feature_schema_version"],
+                    card["trained_at"],
+                    json.dumps(card.get("metrics", {})),
+                    card.get("calibration_method"),
+                    card.get("file_uri"),
+                    card.get("sha256"),
+                    status,
+                    approved_by,
+                    _now() if approved_by else None,
+                ),
             )
             model_id = int(cur.lastrowid)
             ds = card.get("training_dataset")
@@ -294,22 +364,33 @@ class ModelRegistryRepository:
                 self.conn.execute(
                     """INSERT INTO noshow_training_dataset (model_version_id, file_uri, sha256, row_count,
                            noshow_count, period_start, period_end, created_at) VALUES (?,?,?,?,?,?,?,?)""",
-                    (model_id, ds["file_uri"], ds["sha256"], ds["row_count"], ds["noshow_count"],
-                     ds["period_start"], ds["period_end"], _now()),
+                    (
+                        model_id,
+                        ds["file_uri"],
+                        ds["sha256"],
+                        ds["row_count"],
+                        ds["noshow_count"],
+                        ds["period_start"],
+                        ds["period_end"],
+                        _now(),
+                    ),
                 )
         return model_id
 
     def activate(self, model_id: int, approved_by: int) -> None:
         with self.conn:
             self.conn.execute("UPDATE noshow_model_version SET status = 'retired' WHERE status = 'active'")
-            self.conn.execute("UPDATE noshow_model_version SET status = 'active', approved_by = ?, approved_at = ? "
-                              "WHERE id = ?", (approved_by, _now(), model_id))
+            self.conn.execute(
+                "UPDATE noshow_model_version SET status = 'active', approved_by = ?, approved_at = ? WHERE id = ?",
+                (approved_by, _now(), model_id),
+            )
 
     def active(self) -> ActiveModel | None:
         row = self.conn.execute(
             """SELECT m.id, m.version_tag, COALESCE(d.row_count, 0) AS rc, COALESCE(d.noshow_count, 0) AS nc
                FROM noshow_model_version m LEFT JOIN noshow_training_dataset d ON d.model_version_id = m.id
-               WHERE m.status = 'active' ORDER BY m.id DESC LIMIT 1""").fetchone()
+               WHERE m.status = 'active' ORDER BY m.id DESC LIMIT 1"""
+        ).fetchone()
         return ActiveModel(row["id"], row["version_tag"], row["rc"], row["nc"]) if row else None
 
     def all(self) -> list[sqlite3.Row]:

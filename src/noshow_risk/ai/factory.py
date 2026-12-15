@@ -17,8 +17,9 @@ def build_scorer(settings: Settings) -> tuple[RiskScorer | None, str | None]:
         if settings.scorer == "local":
             return GradientBoostedScorer(settings.model_dir), None
         if settings.scorer == "http":
-            return HttpModelScorer(settings.http_url, settings.http_api_key,
-                                   settings.timeout_ms / 1000, settings.allow_external), None
+            return HttpModelScorer(
+                settings.http_url, settings.http_api_key, settings.timeout_ms / 1000, settings.allow_external
+            ), None
         if settings.scorer == "mock":
             return MockScorer(), None
     except ScorerError as exc:

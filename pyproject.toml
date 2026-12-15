@@ -21,5 +21,8 @@ src = ["src", "scripts", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "B", "UP", "SIM", "BLE", "C90"]
 
+# N818: exception names describe the situation (PermissionDenied, InvalidInput), as in Django and OpenEMR.
+ignore = ["N818"]
+
 [tool.ruff.lint.mccabe]
 max-complexity = 10

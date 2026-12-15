@@ -33,8 +33,11 @@ def test_tc20_model_file_missing_shows_banner(tmp_path, client_factory):
     client = client_factory(scorer="local", settings_kw={"model_dir": tmp_path / "deleted"})
     page = client.get("/flowboard?date=2016-06-05").get_data(as_text=True)
     assert "AI model not in use" in page and "model files missing" in page
-    booked = client.post("/book", data={"pid": "1", "facility_id": "1", "event_date": "2016-06-02", "hour": "9",
-                                        "minute": "0", "duration": "15"}, follow_redirects=True)
+    booked = client.post(
+        "/book",
+        data={"pid": "1", "facility_id": "1", "event_date": "2016-06-02", "hour": "9", "minute": "0", "duration": "15"},
+        follow_redirects=True,
+    )
     assert "saved. Risk:" in booked.get_data(as_text=True) and "(rule)" in booked.get_data(as_text=True)
 
 
@@ -48,7 +51,7 @@ def test_tc21_latency_limit_enforced(make_service, read_log):
 def test_tc22_bad_data_bypassing_the_form_is_rejected_before_the_model(make_service, repos, read_log):
     mock = MockScorer()
     # Corrupt rows directly in the tables, bypassing the Add Appointment form.
-    repos.conn.execute("UPDATE patient_data SET DOB = '2017-01-01' WHERE pid = 2")        # impossible age
+    repos.conn.execute("UPDATE patient_data SET DOB = '2017-01-01' WHERE pid = 2")  # impossible age
     repos.conn.execute("UPDATE openemr_postcalendar_events SET pc_facility = NULL WHERE pc_eid = 203")
     repos.conn.commit()
     service = make_service(mock)
@@ -62,9 +65,11 @@ def test_tc22_bad_data_bypassing_the_form_is_rejected_before_the_model(make_serv
 def test_tc23_output_that_violates_a_rule_is_blocked(make_service, read_log):
     def other_appointment(fv):
         return ScorerOutput(fv.pc_eid + 1, 0.9, "mock-1", FEATURE_SCHEMA_VERSION)
-    for factory, code in ((other_appointment, "wrong_appointment"),
-                          (lambda fv: ScorerOutput(fv.pc_eid, -0.2, "mock-1", FEATURE_SCHEMA_VERSION),
-                           "score_out_of_range")):
+
+    for factory, code in (
+        (other_appointment, "wrong_appointment"),
+        (lambda fv: ScorerOutput(fv.pc_eid, -0.2, "mock-1", FEATURE_SCHEMA_VERSION), "score_out_of_range"),
+    ):
         result = make_service(MockScorer(output_factory=factory)).score_appointment(201)
         assert result.source is Source.RULE and result.needs_review and result.event_type is EventType.INVALID_OUTPUT
         assert read_log()[-1]["error_code"] == code

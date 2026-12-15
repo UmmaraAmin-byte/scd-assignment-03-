@@ -15,8 +15,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PATTERNS = {
-    "assigned secret": re.compile(r"(?i)\b(api[_-]?key|secret[_-]?key|password|passwd|token)\b\s*[:=]\s*['\"]?"
-                                  r"(?!\s|$|['\"]?\s*$|os\.environ|settings\.|\{|<|\[|None|\"\"|'')[A-Za-z0-9_\-+/]{12,}"),
+    "assigned secret": re.compile(
+        r"(?i)\b(api[_-]?key|secret[_-]?key|password|passwd|token)\b\s*[:=]\s*['\"]?"
+        r"(?!\s|$|['\"]?\s*$|os\.environ|settings\.|\{|<|\[|None|\"\"|'')[A-Za-z0-9_\-+/]{12,}"
+    ),
     "private key": re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     "aws key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     "github token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),
@@ -55,8 +57,9 @@ def scan_tree() -> list[str]:
 def scan_history() -> list[str]:
     log = subprocess.run(["git", "log", "-p", "--all"], capture_output=True, text=True, cwd=ROOT, check=True).stdout
     added = "\n".join(line[1:] for line in log.splitlines() if line.startswith("+") and not line.startswith("+++"))
-    tracked_env = subprocess.run(["git", "log", "--all", "--name-only", "--format="], capture_output=True,
-                                 text=True, cwd=ROOT, check=True).stdout.splitlines()
+    tracked_env = subprocess.run(
+        ["git", "log", "--all", "--name-only", "--format="], capture_output=True, text=True, cwd=ROOT, check=True
+    ).stdout.splitlines()
     hits = scan_text(added, "history")
     hits += [f"history: committed file {name}" for name in tracked_env if Path(name).name == ".env"]
     return hits

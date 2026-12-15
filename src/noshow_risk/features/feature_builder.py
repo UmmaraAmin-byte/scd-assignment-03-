@@ -68,8 +68,9 @@ def offline_features(frame: pd.DataFrame) -> pd.DataFrame:
     out["prior_appts"] = hi - lo
     out["prior_noshows"] = cum_noshow[hi] - cum_noshow[lo]
     with np.errstate(invalid="ignore", divide="ignore"):
-        out["prior_noshow_rate"] = np.where(out["prior_appts"] > 0,
-                                            out["prior_noshows"] / out["prior_appts"].replace(0, 1), np.nan)
+        out["prior_noshow_rate"] = np.where(
+            out["prior_appts"] > 0, out["prior_noshows"] / out["prior_appts"].replace(0, 1), np.nan
+        )
     return out[list(FEATURE_NAMES)]
 
 

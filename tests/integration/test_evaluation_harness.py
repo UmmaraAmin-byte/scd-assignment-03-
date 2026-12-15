@@ -16,8 +16,10 @@ from tests.conftest import ROOT, SIM_DB, needs_data, needs_sim_db
 @pytest.fixture(scope="module")
 def loaded():
     import sys
+
     sys.path.insert(0, str(ROOT / "scripts"))
     from common import load_all, split_masks
+
     frame, feat, valid = load_all()
     return frame, feat, valid, {k: v & valid for k, v in split_masks(frame).items()}
 
@@ -26,6 +28,7 @@ def loaded():
 def test_tc38_baseline_and_ai_on_the_same_test_set(loaded, tmp_path):
     from noshow_risk.evaluation import EXTRA, temporal_evaluation
     from noshow_risk.rules.action_policy import Policy
+
     frame, feat, _, masks = loaded
     feat = feat.copy()
     for col in EXTRA:
@@ -47,6 +50,7 @@ def test_tc38_baseline_and_ai_on_the_same_test_set(loaded, tmp_path):
 def test_tc39_evaluation_is_reproducible(loaded):
     from noshow_risk.evaluation import EXTRA, temporal_evaluation
     from noshow_risk.rules.action_policy import Policy
+
     frame, feat, _, masks = loaded
     feat = feat.copy()
     for col in EXTRA:

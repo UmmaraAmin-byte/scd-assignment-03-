@@ -33,12 +33,14 @@ def uniform_scores(n: int, seed: int) -> np.ndarray:
 
 def band_metrics(y: np.ndarray, high_mask: np.ndarray) -> dict:
     caught = y[high_mask].sum()
-    return {"flagged_share": float(high_mask.mean()), "recall": float(caught / max(y.sum(), 1)),
-            "precision": float(y[high_mask].mean()) if high_mask.any() else float("nan")}
+    return {
+        "flagged_share": float(high_mask.mean()),
+        "recall": float(caught / max(y.sum(), 1)),
+        "precision": float(y[high_mask].mean()) if high_mask.any() else float("nan"),
+    }
 
 
-def fit_extra_model(train_x: pd.DataFrame, train_y: pd.Series, cal_x: pd.DataFrame, cal_y: pd.Series,
-                    seed: int):
+def fit_extra_model(train_x: pd.DataFrame, train_y: pd.Series, cal_x: pd.DataFrame, cal_y: pd.Series, seed: int):
     """Ablation 'better data': same model plus five health/social flags from the dataset."""
     model = HistGradientBoostingClassifier(categorical_features=[3, 4], random_state=seed, **HGB_PARAMS)
     model.fit(np.column_stack([matrix(train_x), train_x[EXTRA].to_numpy()]), train_y)
@@ -76,12 +78,22 @@ def temporal_evaluation(feat: pd.DataFrame, y: pd.Series, masks: dict, seed: int
         "rule_high": band_metrics(yt, scores["rule"] >= policy.rule_high_points),
         "gbt_needs_review_share": {
             str(margin): {
-                "both_thresholds": float(((np.abs(scores["gbt"] - policy.high_threshold) < margin)
-                                          | (np.abs(scores["gbt"] - policy.medium_threshold) < margin)).mean()),
+                "both_thresholds": float(
+                    (
+                        (np.abs(scores["gbt"] - policy.high_threshold) < margin)
+                        | (np.abs(scores["gbt"] - policy.medium_threshold) < margin)
+                    ).mean()
+                ),
                 "high_only": float((np.abs(scores["gbt"] - policy.high_threshold) < margin).mean()),
-                "queue_share_high_only": float(((scores["gbt"] >= policy.high_threshold)
-                                                | (np.abs(scores["gbt"] - policy.high_threshold) < margin)).mean())}
-            for margin in (0.002, 0.005, 0.01, 0.02)},
+                "queue_share_high_only": float(
+                    (
+                        (scores["gbt"] >= policy.high_threshold)
+                        | (np.abs(scores["gbt"] - policy.high_threshold) < margin)
+                    ).mean()
+                ),
+            }
+            for margin in (0.002, 0.005, 0.01, 0.02)
+        },
     }
     return {"metrics": out, "scores": scores, "y": yt, "bundle": bundle}
 
@@ -126,8 +138,12 @@ def group_table(frame: pd.DataFrame, y: np.ndarray, scores: dict, seed: int) -> 
     for group_name, mask in group_masks(frame).items():
         m = mask.to_numpy()
         yy = y[m]
-        row = {"group": group_name, "n": int(m.sum()), "no_shows": int(yy.sum()),
-               "noshow_rate": float(yy.mean()) if m.any() else float("nan")}
+        row = {
+            "group": group_name,
+            "n": int(m.sum()),
+            "no_shows": int(yy.sum()),
+            "noshow_rate": float(yy.mean()) if m.any() else float("nan"),
+        }
         for name in ("gbt", "rule"):
             row[f"recall20_{name}"] = float(yy[selected[name][m]].sum() / max(yy.sum(), 1))
             row[f"auc_{name}"] = float(roc_auc_score(yy, scores[name][m])) if 0 < yy.sum() < len(yy) else float("nan")
@@ -140,13 +156,19 @@ def group_masks(frame: pd.DataFrame) -> dict[str, pd.Series]:
     fac_size = frame["facility_rows_total"]
     return {
         "All": pd.Series(True, index=frame.index),
-        "Age 0-12": age <= 12, "Age 13-30": age.between(13, 30), "Age 31-60": age.between(31, 60),
+        "Age 0-12": age <= 12,
+        "Age 13-30": age.between(13, 30),
+        "Age 31-60": age.between(31, 60),
         "Age 61+": age >= 61,
-        "Same-day booking": lead == 0, "Lead 1-7 days": lead.between(1, 7), "Lead 8-30 days": lead.between(8, 30),
+        "Same-day booking": lead == 0,
+        "Lead 1-7 days": lead.between(1, 7),
+        "Lead 8-30 days": lead.between(8, 30),
         "Lead 31+ days": lead >= 31,
-        "First recorded visit": frame["prior_appts"] == 0, "Returning patient": frame["prior_appts"] > 0,
+        "First recorded visit": frame["prior_appts"] == 0,
+        "Returning patient": frame["prior_appts"] > 0,
         "Has missed before": frame["prior_noshows"] > 0,
-        "Female": frame["sex_male"] == 0, "Male": frame["sex_male"] == 1,
+        "Female": frame["sex_male"] == 0,
+        "Male": frame["sex_male"] == 1,
         "Large facility (>=2000 appts)": fac_size >= 2000,
         "Rare facility (<300 appts)": fac_size < 300,
     }

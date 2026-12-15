@@ -74,8 +74,9 @@ def decide_rule(policy: Policy, points: int, has_consent: bool, why: str) -> Dec
         band = Band.MEDIUM
     else:
         band = Band.LOW
-    return Decision(band=band, needs_review=True, review_reason=f"Rule-based result: {why}",
-                    actions=_actions(band, has_consent))
+    return Decision(
+        band=band, needs_review=True, review_reason=f"Rule-based result: {why}", actions=_actions(band, has_consent)
+    )
 
 
 def decide(policy: Policy, source: Source, value: float, has_consent: bool, why: str = "") -> Decision:

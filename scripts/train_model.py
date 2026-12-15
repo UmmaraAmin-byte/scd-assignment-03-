@@ -20,11 +20,17 @@ from datetime import datetime
 import joblib
 
 from common import ROOT, load_all, split_masks
-
 from noshow_risk.ai.gbt_scorer import sha256_of
 from noshow_risk.domain import FEATURE_NAMES, FEATURE_SCHEMA_VERSION
 from noshow_risk.rules.business_rules import data_ready
-from noshow_risk.training import choose_thresholds, predict_bundle, ranking_metrics, probability_metrics, rule_points, train_bundle
+from noshow_risk.training import (
+    choose_thresholds,
+    predict_bundle,
+    probability_metrics,
+    ranking_metrics,
+    rule_points,
+    train_bundle,
+)
 
 MIN_GAIN = 0.0  # NFR-02: candidate must beat the rule (recall@20 on validation)
 
@@ -77,7 +83,8 @@ def main() -> int:
         "training_dataset": {
             "file_uri": str(snap.relative_to(ROOT)),
             "sha256": hashlib.sha256(snap.read_bytes()).hexdigest(),
-            "row_count": int(tr.sum()), "noshow_count": int(y[tr].sum()),
+            "row_count": int(tr.sum()),
+            "noshow_count": int(y[tr].sum()),
             "period_start": str(frame.loc[tr, "event_date"].min().date()),
             "period_end": str(frame.loc[tr, "event_date"].max().date()),
         },
@@ -92,9 +99,16 @@ def main() -> int:
     active = ROOT / "models" / "active"
     shutil.rmtree(active, ignore_errors=True)
     shutil.copytree(out_dir, active)
-    policy = {"high_threshold": high, "medium_threshold": medium, "review_margin": 0.01,
-              "extra_reminder_hours": 24, "review_window_days": 7, "active_scorer": "model",
-              "rule_high_points": 5, "rule_medium_points": 3}
+    policy = {
+        "high_threshold": high,
+        "medium_threshold": medium,
+        "review_margin": 0.01,
+        "extra_reminder_hours": 24,
+        "review_window_days": 7,
+        "active_scorer": "model",
+        "rule_high_points": 5,
+        "rule_medium_points": 3,
+    }
     (ROOT / "config" / "policy.json").write_text(json.dumps(policy, indent=2), encoding="utf-8")
     print(f"ACCEPTED: {args.tag} copied to models/active; config/policy.json updated.")
     return 0

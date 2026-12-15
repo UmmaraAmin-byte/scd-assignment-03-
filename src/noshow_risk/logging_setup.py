@@ -12,8 +12,25 @@ import logging
 import re
 from pathlib import Path
 
-REDACT_KEYS = frozenset({"fname", "lname", "name", "phone", "phone_cell", "email", "dob", "DOB", "pid",
-                         "api_key", "password", "secret", "token", "authorization", "x-api-key"})
+REDACT_KEYS = frozenset(
+    {
+        "fname",
+        "lname",
+        "name",
+        "phone",
+        "phone_cell",
+        "email",
+        "dob",
+        "DOB",
+        "pid",
+        "api_key",
+        "password",
+        "secret",
+        "token",
+        "authorization",
+        "x-api-key",
+    }
+)
 _EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 _KEY_RE = re.compile(r"(?i)(api[_-]?key|token|password)\s*[=:]\s*\S+")
 
@@ -32,8 +49,11 @@ def redact(value):
 
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        payload = {"ts": self.formatTime(record, "%Y-%m-%dT%H:%M:%S"), "level": record.levelname,
-                   "event": record.getMessage()}
+        payload = {
+            "ts": self.formatTime(record, "%Y-%m-%dT%H:%M:%S"),
+            "level": record.levelname,
+            "event": record.getMessage(),
+        }
         payload.update(redact(getattr(record, "data", {})))
         return json.dumps(payload, default=str, sort_keys=True)
 
