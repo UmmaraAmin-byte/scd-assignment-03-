@@ -15,8 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeout
 from datetime import date
 
-from noshow_risk.ai.factory import public_reason
-from noshow_risk.ai.interface import RiskScorer, ScorerError
+from noshow_risk.ai.interface import RiskScorer, ScorerError, public_reason
 from noshow_risk.data.repositories import ActiveModel, Repositories
 from noshow_risk.domain import (
     FEATURE_SCHEMA_VERSION,

@@ -1,0 +1,19 @@
+package        Ce(out)  Ca(in)     I  depends on
+ai                   2       4  0.33  config, domain
+config               0       3  0.00  
+data                 2       3  0.40  domain, rules
+domain               0       7  0.00  
+evaluation           2       0  1.00  rules, training
+features             1       1  0.50  domain
+logging_setup        0       1  0.00  
+rules                1       5  0.17  domain
+runtime              5       1  0.83  ai, config, data, logging_setup, service
+service              6       2  0.75  ai, data, domain, features, rules, validation
+training             3       1  0.75  ai, domain, rules
+validation           1       2  0.33  domain
+web                  7       0  1.00  ai, config, data, rules, runtime, service, validation
+
+Modules importing a concrete scorer or the factory:
+  ai/factory.py -> noshow_risk.ai.gbt_scorer, noshow_risk.ai.http_scorer, noshow_risk.ai.mock_scorer
+  ai/model_server.py -> noshow_risk.ai.gbt_scorer
+  runtime.py -> noshow_risk.ai.factory

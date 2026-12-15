@@ -12,8 +12,7 @@ import secrets
 
 from flask import Flask
 
-from noshow_risk.ai.factory import public_reason
-from noshow_risk.ai.interface import RiskScorer
+from noshow_risk.ai.interface import RiskScorer, public_reason
 from noshow_risk.config import Settings, get_settings
 from noshow_risk.runtime import Runtime
 from noshow_risk.service.review_service import permissions
