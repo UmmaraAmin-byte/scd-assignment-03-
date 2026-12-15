@@ -2,6 +2,7 @@
 
 CSE325 Software Construction and Development, Assignment 3 (COMSATS University Islamabad).
 Group: Ummara Amiin (FA23-BSE-110), Sohail Khan (FA23-BSE-109).
+Repository: https://github.com/UmmaraAmin-byte/scd-assignment-03-
 
 The prototype implements the hybrid design of Assignments 1 and 2: a gradient-boosted
 tree model estimates each appointment's no-show risk, a deterministic policy turns the
