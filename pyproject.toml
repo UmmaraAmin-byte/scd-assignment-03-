@@ -1,0 +1,25 @@
+[project]
+name = "noshow-risk"
+version = "1.0.0"
+description = "AI-augmented no-show risk module for the OpenEMR appointment workflow (CSE325 Assignment 3)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src", "scripts"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["src/noshow_risk"]
+omit = ["src/noshow_risk/ai/model_server.py"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "B", "UP", "SIM", "BLE", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10

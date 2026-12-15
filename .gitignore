@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+logs/
+data/raw/*.csv
+data/*.sqlite
+data/snapshots/
+models/*/model.joblib
